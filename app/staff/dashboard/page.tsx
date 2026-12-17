@@ -212,9 +212,9 @@ export default function StaffDashboardPage() {
     setDeptRequests(getDepartmentRequests(newDomain))
   }
 
-  const handleStartWork = (ticketId: string) => {
+  const handleStartWork = async (ticketId: string) => {
     if (!currentUser) return
-    startWorkDemoRequest(ticketId, currentUser.name)
+    await startWorkDemoRequest(ticketId, currentUser.name)
     loadData()
   }
 
@@ -227,11 +227,11 @@ export default function StaffDashboardPage() {
     )
   }
 
-  const handleConfirmResolve = (e: React.FormEvent) => {
+  const handleConfirmResolve = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!resolvingTicket || !currentUser) return
     setIsSubmitting(true)
-    resolveDemoRequest(resolvingTicket.id, resolutionNote, currentUser.name)
+    if (!await resolveDemoRequest(resolvingTicket.id, resolutionNote, currentUser.name)) { setIsSubmitting(false); return }
     setIsSubmitting(false)
     setResolvingTicket(null)
     loadData()

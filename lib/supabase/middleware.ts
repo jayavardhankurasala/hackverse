@@ -55,25 +55,8 @@ export async function updateSession(request: NextRequest) {
   )
 
   try {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-
-    if (isAuthRoute && user) {
-      const role = (user.user_metadata?.role || 'STUDENT').toLowerCase()
-      const url = request.nextUrl.clone()
-      url.pathname = `/${role}/dashboard`
-      return NextResponse.redirect(url)
-    }
-
-    if (isProtectedRoute && user) {
-      const role = (user.user_metadata?.role || 'STUDENT').toLowerCase()
-      if (!pathname.startsWith(`/${role}`)) {
-        const url = request.nextUrl.clone()
-        url.pathname = `/${role}/dashboard`
-        return NextResponse.redirect(url)
-      }
-    }
+    await supabase.auth.getUser()
+    // Portal layouts authorize against the database profile.
   } catch (err) {
     // Silently fall through on network interruptions to keep navigation responsive
   }

@@ -145,13 +145,13 @@ CREATE OR REPLACE FUNCTION auth.is_admin() RETURNS BOOLEAN AS $$
   SELECT EXISTS (
     SELECT 1 FROM profiles WHERE user_id = auth.uid() AND role = 'ADMIN'::user_role
   );
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, auth, pg_temp;
 
 CREATE OR REPLACE FUNCTION auth.is_staff() RETURNS BOOLEAN AS $$
   SELECT EXISTS (
     SELECT 1 FROM profiles WHERE user_id = auth.uid() AND role = 'STAFF'::user_role
   );
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, auth, pg_temp;
 
 -- Profiles Policies
 CREATE POLICY "Users can read own profile" ON profiles

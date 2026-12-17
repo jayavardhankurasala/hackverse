@@ -131,22 +131,22 @@ export default function StudentRequestDetailPage({
     return () => window.removeEventListener('demo-data-changed', handleUpdate)
   }, [requestId])
 
-  const handleSendComment = (e: React.FormEvent) => {
+  const handleSendComment = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!newComment.trim() || !request) return
 
     setSubmittingComment(true)
     const user = getCurrentDemoUser()
-    addDemoComment(request.id, newComment.trim(), user.name, user.role)
+    if (!await addDemoComment(request.id, newComment.trim(), user.name, user.role)) { setSubmittingComment(false); return }
     setNewComment('')
     setComments(getDemoComments(request.id))
     setSubmittingComment(false)
   }
 
-  const handleRate = () => {
+  const handleRate = async () => {
     if (!request) return
     const user = getCurrentDemoUser()
-    rateDemoRequest(request.id, selectedRating, feedback, user.id)
+    if (!await rateDemoRequest(request.id, selectedRating, feedback, user.id)) return
     setRatingSubmitted(true)
   }
 

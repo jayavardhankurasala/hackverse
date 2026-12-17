@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 
 export async function createServiceRequest(formData: FormData) {
@@ -12,14 +13,23 @@ export async function createServiceRequest(formData: FormData) {
     return { error: 'Authentication required. Please sign in to submit a service request.' }
   }
 
-  const title = formData.get('title') as string
-  const description = formData.get('description') as string
-  const category = formData.get('category') as string
-  const priority = formData.get('priority') as string
-  const location = formData.get('location') as string
-  const building = formData.get('building') as string
-  const roomNumber = formData.get('roomNumber') as string
-  
+  const { data: profile } = await supabase.from('profiles').select('role').eq('user_id', user.id).maybeSingle()
+  if (profile?.role !== 'STUDENT') return { error: 'Only students can submit requests.' }
+  const schema = z.object({
+    title: z.string().trim().min(3).max(160),
+    description: z.string().trim().min(10).max(5000),
+    category: z.enum(['IT Support', 'Electrical', 'Plumbing', 'Maintenance', 'Hostel', 'Transport', 'Cleaning', 'Administration']),
+    priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']),
+    location: z.string().trim().min(1).max(200),
+    building: z.string().trim().min(1).max(100),
+    roomNumber: z.string().trim().max(50),
+  })
+  const parsed = schema.safeParse(Object.fromEntries(
+    ['title','description','category','priority','location','building','roomNumber'].map(k => [k, formData.get(k) || ''])
+  ))
+  if (!parsed.success) return { error: 'Please check the request fields and try again.' }
+  const { title, description, category, priority, location, building, roomNumber } = parsed.data
+
   // File upload
   const file = formData.get('image') as File | null
   let fileUrl = null
@@ -31,7 +41,8 @@ export async function createServiceRequest(formData: FormData) {
       return { error: 'Attachment size exceeds maximum limit of 5MB' }
     }
 
-    const fileExt = file.name.split('.').pop() || 'jpg'
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return { error: 'Only JPEG, PNG and WebP images are supported.' }
+    const fileExt = file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : 'webp'
     fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`
     fileType = file.type
 
@@ -49,10 +60,10 @@ export async function createServiceRequest(formData: FormData) {
           .getPublicUrl(`public/${fileName}`)
         fileUrl = publicUrl
       } else {
-        console.warn('Supabase storage upload notice:', uploadError.message)
+        return { error: 'Attachment upload failed. Please try again.' }
       }
     } catch (storageErr: any) {
-      console.warn('Storage error:', storageErr.message)
+      return { error: 'Attachment upload failed. Please try again.' }
     }
   }
 
@@ -63,37 +74,14 @@ export async function createServiceRequest(formData: FormData) {
   const year = String(now.getFullYear())
   const datePrefix = `${day}${month}${year}` // e.g. "03102026"
 
-  let ticketNumber = `${datePrefix}-1`
+  let ticketNumber: string
   try {
     const { createAdminClient } = await import('@/lib/supabase/admin')
-    const admin = createAdminClient()
-    const { data: atomicToken, error: rpcError } = await admin.rpc('get_next_ticket_number', {
-      p_date_prefix: datePrefix,
-    })
-
-    if (!rpcError && atomicToken) {
-      ticketNumber = atomicToken
-    } else {
-      // Fallback query if RPC unavailable
-      const { data: todayTickets } = await admin
-        .from('service_requests')
-        .select('ticket_number')
-        .ilike('ticket_number', `${datePrefix}-%`)
-
-      if (todayTickets && todayTickets.length > 0) {
-        let maxSeq = 0
-        for (const t of todayTickets) {
-          const parts = t.ticket_number.split('-')
-          const seq = parseInt(parts[parts.length - 1], 10)
-          if (!isNaN(seq) && seq > maxSeq) {
-            maxSeq = seq
-          }
-        }
-        ticketNumber = `${datePrefix}-${maxSeq + 1}`
-      }
-    }
+    const { data, error } = await createAdminClient().rpc('get_next_ticket_number', { p_date_prefix: datePrefix })
+    if (error || !data) return { error: 'Unable to allocate a ticket number. Please try again.' }
+    ticketNumber = data
   } catch {
-    ticketNumber = `${datePrefix}-${Math.floor(100 + Math.random() * 900)}`
+    return { error: 'Ticket numbering is unavailable. Please try again.' }
   }
 
   // Exact 1-to-1 department linkage
@@ -109,9 +97,10 @@ export async function createServiceRequest(formData: FormData) {
     }
   } catch {}
 
-  const aiCategory = (formData.get('aiCategory') as string) || null
-  const aiPriority = (formData.get('aiPriority') as any) || null
-  const aiSummary = (formData.get('aiSummary') as string) || null
+  const aiCategory = String(formData.get('aiCategory') || '').slice(0, 100) || null
+  const rawAiPriority = formData.get('aiPriority')
+  const aiPriority = typeof rawAiPriority === 'string' && ['LOW','MEDIUM','HIGH','CRITICAL'].includes(rawAiPriority) ? rawAiPriority : null
+  const aiSummary = String(formData.get('aiSummary') || '').slice(0, 500) || null
 
   const { data: request, error } = await supabase
     .from('service_requests')

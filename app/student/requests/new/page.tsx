@@ -30,7 +30,7 @@ import { requestAIAnalysis } from '@/actions/ai'
 import { createServiceRequest } from '@/actions/requests'
 import { AIRecommendation } from '@/lib/ai/groq'
 import { PriorityBadge } from '@/components/ui/PriorityBadge'
-import { getCurrentDemoUser, createDemoRequest } from '@/lib/demo/demo-service'
+import { getCurrentDemoUser } from '@/lib/demo/demo-service'
 import { ServiceCategory, RequestPriority } from '@/lib/demo/types'
 
 const requestSchema = z.object({
@@ -268,49 +268,11 @@ export default function NewRequestPage() {
           formData.append('aiSummary', finalAi.summary)
         }
 
-        try {
-          const res = await createServiceRequest(formData)
-          if ((res as any)?.error) {
-            setError((res as any).error)
-            setLoading(false)
-            return
-          }
-        } catch (redirectError: any) {
-          // Next.js redirect throws NEXT_REDIRECT which is expected when successful
-          if (redirectError?.digest?.startsWith('NEXT_REDIRECT')) {
-            throw redirectError
-          }
-        }
+        const res = await createServiceRequest(formData)
+        if (res?.error) setError(res.error)
+        return
       }
-
-      // Fallback or demo user mode
-      const created = createDemoRequest({
-        title: data.title,
-        description: data.description,
-        category: data.category as ServiceCategory,
-        priority: data.priority as RequestPriority,
-        location: data.location,
-        building: data.building,
-        room: data.room,
-        imageUrl: filePreview || undefined,
-        studentId: currentUser?.id || 'student-1',
-        studentName: currentUser?.name || 'Student Submitter',
-        aiRecommendation: aiResult
-          ? {
-              category: aiResult.category as ServiceCategory,
-              priority: aiResult.priority as RequestPriority,
-              department: aiResult.department,
-              suggestedStaff: 'Domain Technician',
-              summary: aiResult.summary,
-              reasoning: aiResult.reasoning,
-            }
-          : undefined,
-      })
-
-      setCreatedTicket({
-        id: created.id,
-        ticketNumber: created.ticketNumber,
-      })
+      setError('Please sign in to submit a request.')
     } catch (e: any) {
       if (e?.digest?.startsWith('NEXT_REDIRECT')) throw e
       setError(e?.message || 'Failed to submit service request. Please try again.')

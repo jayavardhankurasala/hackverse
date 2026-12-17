@@ -83,23 +83,23 @@ export default function AdminRequestDetailPage({
     return () => window.removeEventListener('demo-data-changed', handleUpdate)
   }, [requestId])
 
-  const handleAssign = (staffIdOrName: string) => {
+  const handleAssign = async (staffIdOrName: string) => {
     if (!request) return
     setIsAssigning(true)
-    assignDemoRequest(request.id, staffIdOrName)
+    if (!await assignDemoRequest(request.id, staffIdOrName)) { setIsAssigning(false); return }
     setAssignSuccess(`Ticket assigned to ${staffIdOrName} successfully.`)
     setTimeout(() => setAssignSuccess(null), 3000)
     setIsAssigning(false)
     loadTicket()
   }
 
-  const handlePostComment = (e: React.FormEvent) => {
+  const handlePostComment = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!request || !commentText.trim()) return
 
     setIsPostingComment(true)
     const user = getCurrentDemoUser()
-    addDemoComment(request.id, commentText.trim(), 'Admin Office', 'ADMIN')
+    if (!await addDemoComment(request.id, commentText.trim(), 'Admin Office', 'ADMIN')) { setIsPostingComment(false); return }
     setCommentText('')
     setComments(getDemoComments(request.id))
     setIsPostingComment(false)
@@ -128,14 +128,8 @@ export default function AdminRequestDetailPage({
     )
   }
 
-  const suggestedStaff =
-    request.aiRecommendation?.suggestedStaff ||
-    (request.category === 'IT Support'
-      ? 'Vikram Rao'
-      : request.category === 'Electrical'
-      ? 'Suresh Kumar'
-      : 'Anjali Devi')
-
+  const suggested = allStaff.find(s => s.department === request.category)
+  const suggestedStaff = suggested?.name || 'No matching staff'
   return (
     <div className="space-y-6 pb-16 font-sans">
       {/* Top Breadcrumb */}
@@ -248,8 +242,8 @@ export default function AdminRequestDetailPage({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => handleAssign(suggestedStaff)}
-                  disabled={isAssigning || request.assignedStaffName === suggestedStaff}
+                  onClick={() => suggested && handleAssign(suggested.id)}
+                  disabled={isAssigning || !suggested || request.assignedStaffId === suggested.id}
                   className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-2xs transition disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
                 >
                   <UserCheck className="w-3.5 h-3.5" />

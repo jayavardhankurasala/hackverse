@@ -26,63 +26,8 @@ export default function AdminStaffPage() {
   const [requests, setRequests] = useState<DemoRequest[]>([])
   const [loading, setLoading] = useState(true)
 
-  const loadData = async () => {
-    const demoStaff = getAllDemoUsers().filter((u) => u.role === 'STAFF')
-    try {
-      const { createClient } = await import('@/lib/supabase/client')
-      const supabase = createClient()
-      const { data: dbProfiles } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('role', 'STAFF')
-
-      if (dbProfiles && dbProfiles.length > 0) {
-        const map = new Map<string, DemoUser>()
-        // Seed with the 8 specialized campus departments
-        demoStaff.forEach((s) => map.set(s.department || s.name, s))
-
-        dbProfiles.forEach((p: any) => {
-          const match = Array.from(map.values()).find(
-            (s) =>
-              s.email.toLowerCase() === p.email?.toLowerCase() ||
-              s.name.toLowerCase() === p.full_name?.toLowerCase() ||
-              p.full_name?.toLowerCase().includes((s.department || '').toLowerCase())
-          )
-          if (match) {
-            map.set(match.department || match.name, {
-              ...match,
-              id: p.user_id,
-              name: p.full_name || match.name,
-              email: p.email || match.email,
-            })
-          }
-        })
-
-        const order = [
-          'IT Support',
-          'Electrical',
-          'Plumbing',
-          'Maintenance',
-          'Hostel',
-          'Transport',
-          'Cleaning',
-          'Administration',
-        ]
-        const sorted = Array.from(map.values()).sort((a, b) => {
-          const idxA = order.indexOf(a.department || '')
-          const idxB = order.indexOf(b.department || '')
-          if (idxA !== -1 && idxB !== -1) return idxA - idxB
-          if (idxA !== -1) return -1
-          if (idxB !== -1) return 1
-          return a.name.localeCompare(b.name)
-        })
-        setStaffList(sorted)
-      } else {
-        setStaffList(demoStaff)
-      }
-    } catch {
-      setStaffList(demoStaff)
-    }
+  const loadData = () => {
+    setStaffList(getAllDemoUsers().filter(u => u.role === 'STAFF').sort((a,b) => a.name.localeCompare(b.name)))
     setRequests(getDemoRequests())
     setLoading(false)
   }

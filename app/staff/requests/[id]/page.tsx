@@ -135,34 +135,34 @@ export default function StaffRequestDetailPage({
     return () => window.removeEventListener('demo-data-changed', handleUpdate)
   }, [requestId])
 
-  const handleStartWork = () => {
+  const handleStartWork = async () => {
     if (!request) return
     setIsStartingWork(true)
     const user = getCurrentDemoUser()
-    startWorkDemoRequest(request.id, user.name)
+    await startWorkDemoRequest(request.id, user.name)
     setIsStartingWork(false)
     loadTicket()
   }
 
-  const handleConfirmResolve = (e: React.FormEvent) => {
+  const handleConfirmResolve = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!request || !resolutionNote.trim()) return
 
     setIsResolving(true)
     const user = getCurrentDemoUser()
-    resolveDemoRequest(request.id, resolutionNote.trim(), user.name)
+    if (!await resolveDemoRequest(request.id, resolutionNote.trim(), user.name)) { setIsResolving(false); return }
     setIsResolving(false)
     setShowResolveForm(false)
     loadTicket()
   }
 
-  const handlePostComment = (e: React.FormEvent) => {
+  const handlePostComment = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!request || !commentText.trim()) return
 
     setIsPostingComment(true)
     const user = getCurrentDemoUser()
-    addDemoComment(request.id, commentText.trim(), user.name, user.role)
+    if (!await addDemoComment(request.id, commentText.trim(), user.name, user.role)) { setIsPostingComment(false); return }
     setCommentText('')
     setComments(getDemoComments(request.id))
     setIsPostingComment(false)
