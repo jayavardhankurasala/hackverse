@@ -357,7 +357,7 @@ export default function NewRequestPage() {
             Create Service Request
           </h1>
           <p className="text-sm text-slate-600 mt-1.5">
-            Tell us what needs attention and we'll route it to the right team.
+            Tell us what needs attention and we&apos;ll route it to the right team.
           </p>
         </div>
 

@@ -560,7 +560,7 @@ export default function StaffDashboardPage() {
               <div className="p-3.5 bg-emerald-50 rounded-xl text-xs text-emerald-800 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>
-                  Resolving this ticket updates the student's status and requests quality feedback.
+                  Resolving this ticket updates the student&apos;s status and requests quality feedback.
                 </span>
               </div>
 

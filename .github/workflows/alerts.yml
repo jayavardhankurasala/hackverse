@@ -1,0 +1,19 @@
+name: Process alert queue
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Process configured queue
+        env:
+          APP_URL: ${{ secrets.ALERT_APP_URL }}
+          WORKER_SECRET: ${{ secrets.ALERT_WORKER_SECRET }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$WORKER_SECRET" ]; then
+            echo "Alert worker not configured"
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 60 -X POST -H "Authorization: Bearer $WORKER_SECRET" "$APP_URL/api/alerts/process"

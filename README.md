@@ -61,3 +61,19 @@ Server configuration:
 
 Image observations are advisory and cannot establish that a location is safe.
 Critical hazards still require human review and the campus emergency procedure.
+
+## Alert worker and monitoring
+
+Apply migration `00000000000004_alert_outbox.sql` after the security migration.
+Set `ALERT_WORKER_SECRET` on the app and the same value in the GitHub Actions
+secret of that name. Set the GitHub Actions secret `ALERT_APP_URL` to the
+HTTPS deployment origin. The scheduled workflow calls the protected worker
+every five minutes. Failed deliveries retry with exponential backoff up to
+eight attempts. Review `alert_outbox` for exhausted attempts and errors.
+The receiver must deduplicate using the request ID.
+
+The deployment monitor checks `/api/health` every 15 minutes using the same
+URL. GitHub Actions schedules are best effort. Use a dedicated uptime service
+and alerting for production availability guarantees.
+
+Run `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` locally.

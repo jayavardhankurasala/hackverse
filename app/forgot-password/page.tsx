@@ -53,7 +53,7 @@ export default function ForgotPasswordPage() {
               Reset Your Password
             </h1>
             <p className="text-xs text-slate-500 mt-1">
-              Enter your registered campus email address and we'll send you a password recovery link.
+              Enter your registered campus email address and we&apos;ll send you a password recovery link.
             </p>
           </div>
 

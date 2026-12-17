@@ -278,7 +278,7 @@ export default function StaffRequestDetailPage({
                 Complete and Resolve Ticket
               </h2>
               <p className="text-xs text-slate-500">
-                Document actions taken to permanently remedy the student's issue
+                Document actions taken to permanently remedy the student&apos;s issue
               </p>
             </div>
             <button

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import { canStaffTransition } from '@/lib/workflow/rules'
 import { createClient } from '@/lib/supabase/server'
 
 const resolveSchema = z.object({
@@ -62,6 +63,8 @@ export async function startWorkOnRequest(requestId: string) {
   if (request.status !== 'ASSIGNED') {
     return { error: `Cannot start work from current status (${request.status}). Request must be in ASSIGNED status.` }
   }
+
+  if (!canStaffTransition(profile.role, request.assigned_to, user.id, request.status, 'IN_PROGRESS')) return { error: 'Invalid transition' }
 
   // 5. Update request status
   const now = new Date().toISOString()
@@ -177,6 +180,8 @@ export async function resolveRequest(formData: FormData) {
   if (request.status === 'SUBMITTED') {
     return { error: 'Request must be assigned and in progress before being resolved' }
   }
+
+  if (!canStaffTransition(profile.role, request.assigned_to, user.id, request.status, 'RESOLVED')) return { error: 'Invalid transition' }
 
   // 6. Handle optional resolution image upload
   let resolutionAttachmentUrl: string | null = null

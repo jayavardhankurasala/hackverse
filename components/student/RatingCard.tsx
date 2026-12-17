@@ -74,7 +74,7 @@ export function RatingCard({
         </div>
         {(existingRating?.feedback || feedback) && (
           <p className="text-xs text-slate-300 mt-2 italic bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-            "{existingRating?.feedback || feedback}"
+            &quot;{existingRating?.feedback || feedback}&quot;
           </p>
         )}
       </GlassCard>
@@ -89,7 +89,7 @@ export function RatingCard({
           <span>Rate Service Quality</span>
         </h3>
         <p className="text-xs text-slate-400 mt-0.5">
-          This ticket has been marked as resolved. How satisfied are you with the technician's resolution?
+          This ticket has been marked as resolved. How satisfied are you with the technician&apos;s resolution?
         </p>
       </div>
 

@@ -1,0 +1,18 @@
+name: Monitor deployment
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check configured deployment
+        env:
+          APP_URL: ${{ secrets.ALERT_APP_URL }}
+        run: |
+          if [ -z "$APP_URL" ]; then
+            echo "Deployment URL not configured"
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 20 "$APP_URL/api/health"

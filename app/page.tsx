@@ -216,7 +216,7 @@ export default function LandingPage() {
             Wi-Fi connection unstable in room A-204
           </h3>
           <p className="text-xs text-slate-600 leading-relaxed max-w-2xl">
-            "Signal keeps dropping on the second floor wing. Students preparing for semester lab examinations cannot connect."
+            &quot;Signal keeps dropping on the second floor wing. Students preparing for semester lab examinations cannot connect.&quot;
           </p>
 
           <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
