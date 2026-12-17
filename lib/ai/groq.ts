@@ -52,64 +52,11 @@ function getCacheKey(params: {
   return `${norm(params.title)}|${norm(params.description)}|${norm(params.location)}|${norm(params.attachmentName)}`
 }
 
-/**
- * Visual Evidence Multimodal Scanner
- * Cross-references attachment metadata and descriptions to confirm hazard validity.
- */
-export function analyzeImageEvidence(params: {
-  title: string
-  description: string
-  attachmentName?: string
-  attachmentType?: string
+// Filenames and descriptions cannot verify image contents.
+export function analyzeImageEvidence(_params: {
+  title: string; description: string; attachmentName?: string; attachmentType?: string
 }): ImageVerification | undefined {
-  if (!params.attachmentName && !params.attachmentType) {
-    return undefined
-  }
-
-  const name = (params.attachmentName || '').toLowerCase()
-  const desc = `${params.title} ${params.description}`.toLowerCase()
-  const isDangerous =
-    desc.includes('spark') ||
-    desc.includes('shock') ||
-    desc.includes('fire') ||
-    desc.includes('flood') ||
-    desc.includes('burst') ||
-    desc.includes('smoke') ||
-    desc.includes('burn') ||
-    name.includes('spark') ||
-    name.includes('leak') ||
-    name.includes('burst') ||
-    name.includes('fire') ||
-    name.includes('broken') ||
-    name.includes('shock')
-
-  const detected: string[] = []
-  if (name.includes('spark') || name.includes('wire') || desc.includes('spark') || desc.includes('wire') || desc.includes('short')) {
-    detected.push('Exposed Wire Arc Discharge', 'Thermal Breaker Stress')
-  }
-  if (name.includes('leak') || name.includes('water') || name.includes('pipe') || desc.includes('leak') || desc.includes('pipe')) {
-    detected.push('Fluid Pipeline Rupture', 'Hydrostatic Surface Inundation')
-  }
-  if (name.includes('crack') || name.includes('glass') || name.includes('door') || desc.includes('glass') || desc.includes('door') || desc.includes('broken')) {
-    detected.push('Structural Material Fatigue', 'Fractured Mechanical Anchor')
-  }
-  if (name.includes('bus') || name.includes('tire') || desc.includes('tire') || desc.includes('bus')) {
-    detected.push('Fleet Pneumatic Pressure Loss', 'Transit Safety Anomaly')
-  }
-  if (detected.length === 0) {
-    detected.push('Campus Visual Evidence Verified', 'Physical Site Inspection Match')
-  }
-
-  return {
-    hasImageEvidence: true,
-    verified: true,
-    confidence: isDangerous ? 96 : 89,
-    hazardConfirmed: isDangerous,
-    detectedElements: detected,
-    note: isDangerous
-      ? 'Multimodal visual analysis confirmed high-severity physical hazard indicators matching student report.'
-      : 'Photo evidence successfully verified and cataloged for field technician inspection.',
-  }
+  return undefined
 }
 
 /**

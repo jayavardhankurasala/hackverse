@@ -34,3 +34,30 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Security and deployment
+
+Apply the Supabase migrations in order, including
+`supabase/migrations/00000000000003_security.sql`, to a staging project first.
+Verify student registration, staff assignment, resolution and notifications
+before deploying to production. Provision staff and admin profiles through a
+trusted administrator. Public staff registration is disabled.
+
+Server configuration:
+
+- `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SECRET_KEY` is required for privileged
+  server operations. Never expose it through a public environment variable.
+- `GEMINI_API_KEY` enables advisory image inspection. Without it, or if inspection
+  fails, requests continue without image verification. Images are sent to the
+  configured Gemini service when inspection is enabled. Obtain appropriate
+  consent and review your data retention requirements before enabling it.
+- `GEMINI_VISION_MODEL` optionally selects the vision model.
+- `CRITICAL_ALERT_WEBHOOK_URL` accepts an HTTPS endpoint for critical alerts.
+  `CRITICAL_ALERT_WEBHOOK_TOKEN` optionally supplies a bearer token. Configure
+  the receiving service to route alerts to the on-call team and deduplicate
+  using the Idempotency-Key header. An accepted webhook response does not
+  confirm SMS or WhatsApp delivery. Check activity logs for failures and
+  unconfigured alerts.
+
+Image observations are advisory and cannot establish that a location is safe.
+Critical hazards still require human review and the campus emergency procedure.

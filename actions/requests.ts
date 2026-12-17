@@ -28,7 +28,8 @@ export async function createServiceRequest(formData: FormData) {
     ['title','description','category','priority','location','building','roomNumber'].map(k => [k, formData.get(k) || ''])
   ))
   if (!parsed.success) return { error: 'Please check the request fields and try again.' }
-  const { title, description, category, priority, location, building, roomNumber } = parsed.data
+  const { title, description, category, location, building, roomNumber } = parsed.data
+  let priority = parsed.data.priority
 
   // File upload
   const file = formData.get('image') as File | null
@@ -42,6 +43,10 @@ export async function createServiceRequest(formData: FormData) {
     }
 
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return { error: 'Only JPEG, PNG and WebP images are supported.' }
+    // Escalate possible hazards for human review; never downgrade the reported priority.
+    const { inspectRequestImage } = await import('@/lib/ai/image-inspection')
+    const inspection = await inspectRequestImage(file)
+    if (inspection?.possibleHazard) priority = 'CRITICAL'
     const fileExt = file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : 'webp'
     fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`
     fileType = file.type
