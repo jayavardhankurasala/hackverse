@@ -15,7 +15,7 @@ export async function inspectRequestImage(file: File) {
     const ai = new GoogleGenAI({ apiKey: key })
     const data = Buffer.from(await file.arrayBuffer()).toString('base64')
     const response = await ai.models.generateContent({
-      model: process.env.GEMINI_VISION_MODEL || 'gemini-2.5-flash',
+      model: process.env.GEMINI_VISION_MODEL || 'gemini-3.5-flash-lite',
       contents: [{ role: 'user', parts: [
         { text: 'Inspect this campus maintenance photo for visible possible hazards. Return JSON with possibleHazard (boolean), observations (short strings), uncertain (boolean). Describe only visible evidence. Do not declare a scene safe.' },
         { inlineData: { mimeType: file.type, data } },

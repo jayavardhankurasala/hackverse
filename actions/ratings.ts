@@ -24,7 +24,7 @@ export async function submitRequestRating(params: {
 
   const parsed = ratingSchema.safeParse(params)
   if (!parsed.success) {
-    return { error: parsed.error.errors[0]?.message || 'Invalid rating' }
+    return { error: parsed.error.issues[0]?.message || 'Invalid rating' }
   }
 
   const { requestId, rating, feedback } = parsed.data

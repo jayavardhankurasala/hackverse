@@ -134,7 +134,7 @@ export async function resolveRequest(formData: FormData) {
   })
 
   if (!parsed.success) {
-    return { error: parsed.error.errors[0]?.message || 'Invalid form input' }
+    return { error: parsed.error.issues[0]?.message || 'Invalid form input' }
   }
 
   const { requestId, resolutionNote } = parsed.data

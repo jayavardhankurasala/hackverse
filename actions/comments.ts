@@ -26,7 +26,7 @@ export async function addComment(formData: FormData) {
   })
 
   if (!parsed.success) {
-    return { error: parsed.error.errors[0]?.message || 'Invalid input' }
+    return { error: parsed.error.issues[0]?.message || 'Invalid input' }
   }
 
   const { requestId, comment } = parsed.data
